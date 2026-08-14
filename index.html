@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chill Light - Ultimate Premium</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700;900&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #020205;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Quicksand', sans-serif;
+            touch-action: none;
+            user-select: none;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100%;
+            max-width: 550px;
+            height: 100vh;
+            max-height: 900px;
+            background-color: #000;
+            box-shadow: 0 0 100px rgba(0, 0, 0, 1), inset 0 0 40px rgba(255,255,255,0.03);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 50;
+        }
+
+        #music-btn {
+            position: absolute;
+            top: 25px;
+            left: 20px;
+            background: rgba(20, 20, 30, 0.6);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            pointer-events: auto;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            font-size: 0.9rem;
+        }
+        #music-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.08) translateY(-2px); border-color: rgba(255,255,255,0.4); }
+
+        #coin-ui {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.8), 0 0 30px rgba(100, 200, 255, 0.6);
+            pointer-events: auto;
+        }
+
+        #score-display {
+            margin-top: 15%;
+            font-size: 8rem;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.95);
+            text-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 0 50px rgba(255, 255, 255, 0.3);
+            transition: transform 0.1s;
+        }
+
+        .modal-box {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(1);
+            width: 82%;
+            background: linear-gradient(145deg, rgba(20, 20, 35, 0.85), rgba(10, 10, 15, 0.95));
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            padding: 45px 30px;
+            border-radius: 35px;
+            text-align: center;
+            color: white;
+            pointer-events: auto;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 25px 70px rgba(0,0,0,0.8), inset 0 0 30px rgba(255,255,255,0.03);
+            opacity: 1;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #start-screen {
+            animation: floatUI 4s ease-in-out infinite;
+        }
+
+        #shop-screen {
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            padding: 30px 20px;
+        }
+
+        @keyframes floatUI {
+            0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+            50% { transform: translate(-50%, -50%) translateY(-12px); }
+        }
+
+        .hidden {
+            opacity: 0 !important;
+            transform: translate(-50%, -50%) scale(0.8) !important;
+            pointer-events: none !important;
+            transition: none !important; 
+        }
+
+        h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            filter: drop-shadow(0 4px 15px rgba(165, 180, 252, 0.4));
+            font-weight: 900;
+        }
+
+        p { color: #cbd5e1; font-size: 1.15rem; margin-bottom: 35px; font-weight: 500; letter-spacing: 0.5px;}
+
+        button.btn-main {
+            padding: 16px 45px;
+            margin: 8px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #0f172a;
+            background: #fff;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(255, 255, 255, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        button.btn-main:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 12px 30px rgba(255, 255, 255, 0.5);
+        }
+        button.btn-main:active { transform: scale(0.98); }
+        
+        button.btn-shop { 
+            background: linear-gradient(45deg, #818cf8, #c084fc); 
+            color: white; 
+            box-shadow: 0 8px 25px rgba(168, 85, 247, 0.4);
+            animation: pulseShopBtn 2.5s infinite;
+        }
+        button.btn-shop:hover { box-shadow: 0 15px 35px rgba(168, 85, 247, 0.6); }
+
+        @keyframes pulseShopBtn {
+            0% { box-shadow: 0 8px 25px rgba(168, 85, 247, 0.4); }
+            50% { box-shadow: 0 8px 45px rgba(168, 85, 247, 0.7); }
+            100% { box-shadow: 0 8px 25px rgba(168, 85, 247, 0.4); }
+        }
+
+        /* --- CỬA HÀNG --- */
+        #shop-items-container {
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding-right: 8px;
+            text-align: left;
+        }
+        
+        #shop-items-container::-webkit-scrollbar { width: 6px; }
+        #shop-items-container::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 10px;}
+        #shop-items-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 10px;}
+        #shop-items-container::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.5); }
+
+        .shop-category {
+            font-size: 1.2rem;
+            font-weight: 900;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid rgba(165, 180, 252, 0.3);
+            color: #a5b4fc;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            text-shadow: 0 0 10px rgba(165, 180, 252, 0.4);
+        }
+
+        .shop-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.03);
+            margin-bottom: 10px;
+            padding: 14px 18px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: all 0.3s ease;
+        }
+
+        .shop-item:hover { background: rgba(255,255,255,0.08); transform: translateX(5px); }
+
+        .shop-item.premium {
+            background: linear-gradient(135deg, rgba(168,85,247,0.1) 0%, rgba(236,72,153,0.1) 100%);
+            border: 1px solid rgba(236,72,153,0.4);
+            animation: premiumGlow 2s infinite alternate;
+        }
+        
+        @keyframes premiumGlow {
+            from { box-shadow: 0 0 10px rgba(236,72,153,0.1); }
+            to { box-shadow: 0 0 25px rgba(236,72,153,0.4); }
+        }
+
+        .shop-item.equipped {
+            border-color: #facc15;
+            box-shadow: 0 0 25px rgba(250,204,21,0.25);
+            background: rgba(250, 204, 21, 0.12);
+        }
+
+        .item-info { display: flex; flex-direction: column; }
+        .item-name { font-weight: 800; font-size: 1.1rem; color: #fff; margin-bottom: 2px;}
+        .item-price { font-size: 0.9rem; color: #94a3b8; font-weight: 600;}
+        .item-price.super { color: #facc15; font-weight: 900; text-shadow: 0 0 10px rgba(250,204,21,0.5); letter-spacing: 0.5px;}
+
+        .shop-action-btn {
+            padding: 10px 22px;
+            font-size: 0.95rem;
+            margin: 0;
+            box-shadow: none;
+            border-radius: 12px;
+            font-weight: 800;
+        }
+        .btn-buy { background: #10b981; color: white; }
+        .btn-equip { background: #3b82f6; color: white; }
+        .btn-equipped { background: rgba(255,255,255,0.1); color: #cbd5e1; cursor: default; border: 1px solid rgba(255,255,255,0.2);}
+        .btn-equipped:hover { transform: none; }
+
+        @media (min-width: 600px) {
+            #game-container { border-radius: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <audio id="bgMusic" src="https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3" loop preload="auto"></audio>
+        <canvas id="gameCanvas"></canvas>
+        
+        <div class="ui-layer">
+            <button id="music-btn" onclick="toggleMusic()">🔊 Nhạc: Tắt</button>
+            <div id="coin-ui">💎 <span id="coin-count">0</span></div>
+            <div id="score-display">0</div>
+
+            <div id="start-screen" class="modal-box">
+                <h1>Chill Light</h1>
+                <p>Take it far away.</p>
+                <button class="btn-main" onclick="startGame()">▶ BẮT ĐẦU</button>
+                <br>
+                <button class="btn-main btn-shop" onclick="openShop()">🛒 CỬA HÀNG</button>
+            </div>
+
+            <div id="game-over-screen" class="modal-box hidden">
+                <h1>Thất Bại</h1>
+                <p>Điểm: <span id="final-score" style="color:#fff; font-weight:bold; font-size:1.4rem;">0</span> <br><br> Kỷ lục: <span id="best-score" style="color:#facc15; font-weight:bold;">0</span></p>
+                <button class="btn-main" onclick="resetGame()">↻ CHƠI LẠI</button>
+                <br>
+                <button class="btn-main btn-shop" onclick="openShop()">🛒 CỬA HÀNG</button>
+            </div>
+
+            <div id="shop-screen" class="modal-box hidden">
+                <h2 style="margin: 0 0 15px 0; font-size: 2.2rem; font-weight:900; letter-spacing:2px; text-shadow: 0 0 20px rgba(255,255,255,0.3);">CỬA HÀNG</h2>
+                <div id="shop-items-container"></div>
+                <button class="btn-main" onclick="closeShop()" style="margin-top: 20px; background: #ef4444; color: white;">✖ ĐÓNG</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- XỬ LÝ NHẠC NỀN ---
+        const bgMusic = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('music-btn');
+        let isMusicPlaying = false;
+        let userMuted = false; 
+        let hasInteractedMusic = false;
+
+        function toggleMusic() {
+            hasInteractedMusic = true;
+            if (isMusicPlaying) {
+                bgMusic.pause();
+                musicBtn.innerText = "🔇 Nhạc: Tắt";
+                userMuted = true;
+            } else {
+                bgMusic.play().catch(e => console.log(e));
+                musicBtn.innerText = "🔊 Nhạc: Bật";
+                userMuted = false;
+            }
+            isMusicPlaying = !isMusicPlaying;
+        }
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // --- CẤU HÌNH VẬT LÝ ---
+        const GAME_SPEED = 2.4; 
+        const GRAVITY = 0.12; 
+        const JUMP = -4.0;
+        const MAX_FALL_SPEED = 5.5; 
+        const PIPE_GAP = 140; 
+        const PIPE_SPACING = 380; 
+
+        // Delta Time variables
+        let lastTime = 0;
+        let timeScale = 1;
+        const FPS_INTERVAL = 1000 / 60; 
+
+        const THEMES = [
+            ["#1E103C", "#4A6FA5"], 
+            ["#09151A", "#162B34"], 
+            ["#1C1427", "#721121"], 
+            ["#010B24", "#0A3663"], 
+            ["#1E2A38", "#A34A4A"], 
+            ["#0F1522", "#192B40"], 
+        ];
+
+        // --- CỬA HÀNG DỮ LIỆU ĐÃ ĐIỀU CHỈNH GIÁ ---
+        const shopData = {
+            balls: [
+                { id: 'b_white', name: 'Bụi Sáng (Mặc định)', price: 0, color: '#ffffff', core: '#ffffff', glow: 'rgba(255,255,255,0.8)', premium: false },
+                { id: 'b_red', name: 'Đỏ Huyết Tâm', price: 50, color: '#ff4444', core: '#ffcccc', glow: 'rgba(255,20,20,0.9)', premium: false },
+                { id: 'b_blue', name: 'Băng Giá', price: 80, color: '#00ccff', core: '#e0f7fa', glow: 'rgba(0,180,255,0.9)', premium: false },
+                { id: 'b_gold', name: 'Hoàng Kim', price: 120, color: '#facc15', core: '#fffbeb', glow: 'rgba(255,215,0,0.9)', premium: false },
+                { id: 'b_meteor', name: '☄️ Tinh Tú Sao Băng', price: 200, color: '#d946ef', core: '#faf5ff', glow: 'rgba(217,70,239,1)', premium: true }
+            ],
+            pipes: [
+                { id: 'p_white', name: 'Thủy Tinh (Mặc định)', price: 0, color: '255,255,255', premium: false },
+                { id: 'p_green', name: 'Neon Lục Bảo', price: 60, color: '16,185,129', premium: false },
+                { id: 'p_purple', name: 'Neon Tử Hư', price: 100, color: '139,92,246', premium: false },
+                { id: 'p_red', name: '🔥 Lõi Huyết Hỏa', price: 180, color: '239,68,68', premium: true }
+            ],
+            trails: [
+                { id: 't_basic', name: 'Vệt Sáng (Mặc định)', price: 0, type: 'basic', premium: false },
+                { id: 't_fire', name: 'Vệt Lửa Cấp 1', price: 70, type: 'fire', premium: false },
+                { id: 't_rainbow', name: '🌟 Siêu Cấp Cầu Vồng', price: 150, type: 'rainbow', premium: true },
+                { id: 't_galaxy', name: '🌌 Tinh Vân Ngân Hà', price: 200, type: 'galaxy', premium: true }
+            ]
+        };
+
+        const loggedInUser = JSON.parse(localStorage.getItem('playzone_logged_in'));
+        const currentUserKey = loggedInUser ? loggedInUser.name : 'guest';
+        const DB_DATA_KEY = 'chillLight_data_' + currentUserKey;
+        const DB_BEST_KEY = 'chillLight_best_' + currentUserKey;
+
+        let userData = JSON.parse(localStorage.getItem(DB_DATA_KEY)) || {
+            coins: 0,
+            unlocked: ['b_white', 'p_white', 't_basic'],
+            equipped: { ball: 'b_white', pipe: 'p_white', trail: 't_basic' }
+        };
+        let bestScore = localStorage.getItem(DB_BEST_KEY) || 0;
+
+        function saveUserData() { localStorage.setItem(DB_DATA_KEY, JSON.stringify(userData)); }
+
+        const coinCountEl = document.getElementById('coin-count');
+        function updateCoinUI() { coinCountEl.innerText = userData.coins; }
+        updateCoinUI();
+
+        let frames = 0;
+        let score = 0;
+        let isRunning = false;
+        let animationId = null;
+        let shakeFrames = 0;
+        let particles = [];
+        let currentGradient = { top: THEMES[0][0], bottom: THEMES[0][1] };
+
+        let colorTransition = {
+            fromTop: THEMES[0][0], fromBottom: THEMES[0][1],
+            toTop: THEMES[0][0], toBottom: THEMES[0][1],
+            progress: 1, speed: 0.005 
+        };
+        let lastMilestone = 0;
+
+        const scoreEl = document.getElementById('score-display');
+        const startScreen = document.getElementById('start-screen');
+        const gameOverScreen = document.getElementById('game-over-screen');
+        const shopScreen = document.getElementById('shop-screen');
+        const finalScoreEl = document.getElementById('final-score');
+        const bestScoreEl = document.getElementById('best-score');
+        const shopContainer = document.getElementById('shop-items-container');
+
+        function resize() {
+            if(canvas.parentElement) {
+                canvas.width = canvas.parentElement.clientWidth;
+                canvas.height = canvas.parentElement.clientHeight;
+            }
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function hexToRgb(color) {
+            if (typeof color === 'string' && color.startsWith('rgb')) {
+                let parts = color.match(/\d+/g);
+                return { r: parseInt(parts[0]), g: parseInt(parts[1]), b: parseInt(parts[2]) };
+            }
+            try {
+                let result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(color);
+                return result ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) } : {r:0,g:0,b:0};
+            } catch(e) { return {r:0,g:0,b:0}; }
+        }
+        function lerp(start, end, t) { return start * (1 - t) + end * t; }
+
+        function triggerColorTransition() {
+            let index = Math.floor(score / 10) % THEMES.length;
+            colorTransition.fromTop = currentGradient.top;
+            colorTransition.fromBottom = currentGradient.bottom;
+            colorTransition.toTop = THEMES[index][0];
+            colorTransition.toBottom = THEMES[index][1];
+            colorTransition.progress = 0;
+        }
+
+        function getEquippedItem(category, idList) {
+            return idList.find(i => i.id === userData.equipped[category]) || idList[0];
+        }
+
+        // --- BACKGROUND ---
+        const bgSystem = {
+            stars: [], dusts: [], shootingStars: [], moon: { x: 0, y: 0, r: 40 }, 
+            init: function() {
+                this.stars = []; this.dusts = []; this.shootingStars = [];
+                for(let i=0; i<100; i++) {
+                    let layer = Math.random(); 
+                    this.stars.push({
+                        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+                        size: layer * 1.8 + 0.2, speed: layer * 0.25 + 0.02,
+                        baseAlpha: layer * 0.7 + 0.1, alpha: layer * 0.7 + 0.1,
+                        twinkleSpeed: Math.random() * 0.05
+                    });
+                }
+                for(let i=0; i<25; i++) {
+                    this.dusts.push({
+                        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+                        size: Math.random() * 2 + 1, speedY: -(Math.random() * 0.8 + 0.2),
+                        drift: Math.random() * Math.PI * 2, alpha: Math.random() * 0.8 + 0.2
+                    });
+                }
+            },
+            draw: function() {
+                if (colorTransition.progress < 1) {
+                    colorTransition.progress += colorTransition.speed * timeScale;
+                    if (colorTransition.progress > 1) colorTransition.progress = 1;
+                }
+                let t = colorTransition.progress;
+                let ft = hexToRgb(colorTransition.fromTop); let fb = hexToRgb(colorTransition.fromBottom);
+                let tt = hexToRgb(colorTransition.toTop); let tb = hexToRgb(colorTransition.toBottom);
+                currentGradient.top = `rgb(${Math.round(lerp(ft.r, tt.r, t))}, ${Math.round(lerp(ft.g, tt.g, t))}, ${Math.round(lerp(ft.b, tt.b, t))})`;
+                currentGradient.bottom = `rgb(${Math.round(lerp(fb.r, tb.r, t))}, ${Math.round(lerp(fb.g, tb.g, t))}, ${Math.round(lerp(fb.b, tb.b, t))})`;
+                let grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                grad.addColorStop(0, currentGradient.top); grad.addColorStop(1, currentGradient.bottom);
+                ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                let centerGlow = ctx.createRadialGradient(canvas.width/2, canvas.height*0.8, 0, canvas.width/2, canvas.height*0.8, canvas.height*0.6);
+                centerGlow.addColorStop(0, "rgba(255,255,255,0.04)"); centerGlow.addColorStop(1, "rgba(255,255,255,0)");
+                ctx.fillStyle = centerGlow; ctx.fillRect(0,0,canvas.width, canvas.height);
+
+                ctx.fillStyle = "#fff";
+                this.stars.forEach(s => {
+                    s.alpha = s.baseAlpha + Math.sin(frames * s.twinkleSpeed) * (s.baseAlpha * 0.5);
+                    ctx.globalAlpha = s.alpha;
+                    ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI*2); ctx.fill();
+                    s.x -= s.speed * timeScale; if(s.x < 0) s.x = canvas.width;
+                });
+                this.dusts.forEach(d => {
+                    d.y += d.speedY * timeScale; d.x += Math.sin(frames * 0.02 + d.drift) * 0.5 * timeScale;
+                    if(d.y < -10) { d.y = canvas.height + 10; d.x = Math.random() * canvas.width; }
+                    ctx.globalAlpha = d.alpha; ctx.shadowBlur = 5; ctx.shadowColor = "#8be9fd";
+                    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(d.x, d.y, d.size, 0, Math.PI*2); ctx.fill();
+                    ctx.shadowBlur = 0;
+                });
+                ctx.globalAlpha = 1;
+
+                if(score >= 50 && Math.random() < 0.015 * timeScale) { 
+                    this.shootingStars.push({
+                        x: Math.random() * canvas.width * 1.5, y: -50,
+                        len: Math.random() * 100 + 50, speedX: -(Math.random() * 12 + 8),
+                        speedY: Math.random() * 6 + 6, life: 1
+                    });
+                }
+                ctx.lineWidth = 2.5; ctx.lineCap = "round";
+                for(let i=0; i<this.shootingStars.length; i++) {
+                    let st = this.shootingStars[i];
+                    ctx.beginPath(); ctx.arc(st.x, st.y, 2.5, 0, Math.PI*2);
+                    ctx.fillStyle = `rgba(255,255,255,${st.life})`;
+                    ctx.shadowBlur = 10; ctx.shadowColor = "#fff"; ctx.fill();
+                    ctx.beginPath(); ctx.moveTo(st.x, st.y);
+                    ctx.lineTo(st.x - st.len * (st.speedX/15), st.y - st.len * (st.speedY/15));
+                    let stGrad = ctx.createLinearGradient(st.x, st.y, st.x - st.len * (st.speedX/15), st.y - st.len * (st.speedY/15));
+                    stGrad.addColorStop(0, `rgba(255,255,255,${st.life})`); stGrad.addColorStop(1, `rgba(255,255,255,0)`);
+                    ctx.strokeStyle = stGrad; ctx.stroke(); ctx.shadowBlur = 0;
+                    st.x += st.speedX * timeScale; st.y += st.speedY * timeScale; st.life -= 0.02 * timeScale;
+                    if(st.life <= 0) { this.shootingStars.splice(i, 1); i--; }
+                }
+
+                let vig = ctx.createRadialGradient(canvas.width/2, canvas.height/2, canvas.height*0.4, canvas.width/2, canvas.height/2, canvas.height);
+                vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(0,0,0,0.7)");
+                ctx.fillStyle = vig; ctx.fillRect(0,0,canvas.width, canvas.height);
+            }
+        };
+
+        function createExplosion(x, y, color) {
+            for(let i=0; i<30; i++) {
+                particles.push({
+                    x: x, y: y,
+                    vx: (Math.random() - 0.5) * 8, 
+                    vy: (Math.random() - 0.5) * 8,
+                    life: 1,
+                    size: Math.random() * 3 + 1.5,
+                    color: color || '#fff'
+                });
+            }
+        }
+
+        function drawParticles() {
+            for(let i=0; i<particles.length; i++) {
+                let p = particles[i];
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+                ctx.shadowBlur = 0;
+                
+                p.x += p.vx * timeScale; 
+                p.y += p.vy * timeScale; 
+                p.life -= 0.015 * timeScale;
+                p.size *= (1 - 0.02 * timeScale);
+                if(p.life <= 0) { particles.splice(i, 1); i--; }
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        // --- BIRD ---
+        const bird = {
+            x: 80, y: 200, radius: 14, velocity: 0, rotation: 0, trail: [], sparks: [], sparkTimer: 0,
+            
+            draw: function() {
+                let activeTrail = getEquippedItem('trail', shopData.trails);
+                let activeBall = getEquippedItem('ball', shopData.balls);
+
+                for(let i=0; i<this.sparks.length; i++) {
+                    let s = this.sparks[i];
+                    ctx.globalAlpha = s.life; ctx.fillStyle = s.color;
+                    ctx.shadowBlur = 10; ctx.shadowColor = s.glow;
+                    ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI*2); ctx.fill();
+                    ctx.shadowBlur = 0;
+                    s.x -= (GAME_SPEED + Math.random()*2) * timeScale; s.y += (Math.random()-0.5)*1.5 * timeScale; 
+                    s.life -= 0.04 * timeScale; s.size *= (1 - 0.08 * timeScale); 
+                    if(s.life <= 0) { this.sparks.splice(i, 1); i--; }
+                }
+                ctx.globalAlpha = 1;
+                
+                if (this.trail.length > 3) {
+                    if (activeTrail.type === 'rainbow') {
+                        const bands = [
+                            {color: "255, 20, 60", offset: -0.9}, {color: "255, 180, 0", offset: -0.45}, 
+                            {color: "0, 230, 60", offset: 0}, {color: "0, 160, 255", offset: 0.45}, 
+                            {color: "150, 30, 255", offset: 0.9}   
+                        ];
+                        const baseWidth = this.radius * 2.2; 
+                        bands.forEach(band => {
+                            ctx.beginPath();
+                            let maxOffset = band.offset * (this.radius * 0.8);
+                            ctx.moveTo(this.trail[0].x, this.trail[0].y + (maxOffset * (1/this.trail.length)));
+                            for (let i = 1; i < this.trail.length - 1; i++) {
+                                let xc = (this.trail[i].x + this.trail[i + 1].x) / 2;
+                                let yc = (this.trail[i].y + this.trail[i + 1].y) / 2;
+                                let scale = Math.pow(i / this.trail.length, 0.8); 
+                                let currentOffset = maxOffset * scale;
+                                ctx.quadraticCurveTo(this.trail[i].x, this.trail[i].y + currentOffset, xc, yc + currentOffset);
+                            }
+                            let grad = ctx.createLinearGradient(this.trail[0].x, 0, this.x, 0);
+                            grad.addColorStop(0, `rgba(${band.color}, 0)`); grad.addColorStop(0.3, `rgba(${band.color}, 0)`); grad.addColorStop(1, `rgba(${band.color}, 1)`);
+                            ctx.strokeStyle = grad; ctx.lineWidth = baseWidth / 2.0; 
+                            ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke();
+                        });
+                    } else if (activeTrail.type === 'galaxy') {
+                        const baseWidth = this.radius * 3.0;
+                        ctx.beginPath(); ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                        for (let i = 1; i < this.trail.length - 1; i++) {
+                            let xc = (this.trail[i].x + this.trail[i + 1].x) / 2; let yc = (this.trail[i].y + this.trail[i + 1].y) / 2;
+                            ctx.quadraticCurveTo(this.trail[i].x, this.trail[i].y, xc, yc);
+                        }
+                        let glowGrad = ctx.createLinearGradient(this.trail[0].x, 0, this.x, 0);
+                        glowGrad.addColorStop(0, "rgba(0,0,0,0)"); glowGrad.addColorStop(0.4, "rgba(63, 29, 203, 0.5)"); glowGrad.addColorStop(1, "rgba(224, 86, 253, 0.9)");
+                        ctx.strokeStyle = glowGrad; ctx.lineWidth = baseWidth; ctx.lineCap = "round"; ctx.stroke();
+
+                        let coreGrad = ctx.createLinearGradient(this.trail[0].x, 0, this.x, 0);
+                        coreGrad.addColorStop(0, "rgba(0,0,0,0)"); coreGrad.addColorStop(1, "rgba(139, 233, 253, 0.9)");
+                        ctx.strokeStyle = coreGrad; ctx.lineWidth = baseWidth * 0.35; ctx.stroke();
+                    } else {
+                        let glowColor, coreColor;
+                        if (activeTrail.type === 'fire') {
+                            glowColor = `rgba(255, 60, 0, 0.4)`; coreColor = `rgba(255, 120, 0, 1)`;
+                        } else { 
+                            glowColor = `rgba(255, 255, 255, 0.3)`; coreColor = `rgba(255, 255, 255, 0.9)`;
+                        }
+                        ctx.beginPath(); ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                        for (let i = 1; i < this.trail.length - 1; i++) {
+                            let xc = (this.trail[i].x + this.trail[i + 1].x) / 2; let yc = (this.trail[i].y + this.trail[i + 1].y) / 2;
+                            ctx.quadraticCurveTo(this.trail[i].x, this.trail[i].y, xc, yc);
+                        }
+                        let glowGrad = ctx.createLinearGradient(this.trail[0].x, this.trail[0].y, this.x, this.y);
+                        glowGrad.addColorStop(0, "rgba(255,255,255,0)"); glowGrad.addColorStop(1, glowColor);
+                        ctx.strokeStyle = glowGrad; ctx.lineWidth = this.radius * 2.8; ctx.lineCap = "round"; ctx.stroke();
+
+                        ctx.beginPath(); ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                        for (let i = 1; i < this.trail.length - 1; i++) {
+                            let xc = (this.trail[i].x + this.trail[i + 1].x) / 2; let yc = (this.trail[i].y + this.trail[i + 1].y) / 2;
+                            ctx.quadraticCurveTo(this.trail[i].x, this.trail[i].y, xc, yc);
+                        }
+                        let coreGrad = ctx.createLinearGradient(this.trail[0].x, this.trail[0].y, this.x, this.y);
+                        coreGrad.addColorStop(0, "rgba(255,255,255,0)"); coreGrad.addColorStop(1, coreColor);
+                        ctx.strokeStyle = coreGrad; ctx.lineWidth = this.radius * 1.2; ctx.stroke();
+                    }
+                }
+
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                let stretch = 1 + Math.abs(this.velocity) * 0.08;
+                ctx.scale(stretch, 1 / stretch); 
+
+                ctx.shadowBlur = 20; 
+                ctx.shadowColor = activeBall.glow;
+                
+                let orbGrad = ctx.createRadialGradient(this.radius*0.3, -this.radius*0.1, 0, 0, 0, this.radius);
+                orbGrad.addColorStop(0, activeBall.core || '#fff');
+                orbGrad.addColorStop(0.5, activeBall.color);
+                orbGrad.addColorStop(1, activeBall.color);
+
+                ctx.fillStyle = orbGrad;
+                ctx.beginPath(); ctx.arc(0, 0, this.radius, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = activeBall.glow.replace(/[\d\.]+\)$/g, '0.6)');
+                ctx.beginPath(); ctx.arc(0, 0, this.radius + 10, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            },
+
+            update: function() {
+                this.velocity += GRAVITY * timeScale;
+                if(this.velocity > MAX_FALL_SPEED) this.velocity = MAX_FALL_SPEED;
+                this.y += this.velocity * timeScale;
+
+                if (this.velocity < 0) {
+                    this.rotation = -25 * (Math.PI/180); 
+                } else {
+                    this.rotation += 0.04 * timeScale;
+                    if(this.rotation > 85 * (Math.PI/180)) this.rotation = 85 * (Math.PI/180);
+                }
+
+                this.sparkTimer += timeScale;
+                if(this.sparkTimer >= 3) {
+                    this.sparkTimer = 0;
+                    let activeBall = getEquippedItem('ball', shopData.balls);
+                    this.sparks.push({
+                        x: this.x - this.radius, y: this.y + (Math.random()-0.5)*this.radius,
+                        size: Math.random()*6 + 2, life: 1, color: activeBall.core || '#fff', glow: activeBall.color
+                    });
+                }
+
+                this.trail.push({ x: this.x - 5, y: this.y });
+                if (this.trail.length > 35) this.trail.shift();
+                for(let t of this.trail) t.x -= GAME_SPEED * timeScale;
+
+                if (this.y + this.radius >= canvas.height) {
+                    this.y = canvas.height - this.radius;
+                    gameOver();
+                }
+                if (this.y - this.radius <= 0) {
+                    this.y = this.radius;
+                    this.velocity = 0;
+                }
+            },
+            flap: function() {
+                this.velocity = JUMP; 
+                this.rotation = -25 * (Math.PI/180);
+            }
+        };
+
+        const pipes = {
+            position: [],
+            w: 65,
+            distanceAcc: 0,
+            draw: function() {
+                let activePipe = getEquippedItem('pipe', shopData.pipes);
+                let pColor = activePipe.color; 
+                let pulseAlpha = 0.4 + Math.sin(frames * 0.08) * 0.4; 
+
+                for (let i = 0; i < this.position.length; i++) {
+                    let p = this.position[i];
+                    let topY = p.y;
+                    let bottomY = p.y + PIPE_GAP;
+
+                    let grad = ctx.createLinearGradient(p.x, 0, p.x + this.w, 0);
+                    grad.addColorStop(0, `rgba(${pColor}, 0.1)`);
+                    grad.addColorStop(0.2, `rgba(${pColor}, 0.3)`); 
+                    grad.addColorStop(0.5, `rgba(${pColor}, 0.05)`);
+                    grad.addColorStop(0.8, `rgba(${pColor}, 0.2)`);
+                    grad.addColorStop(1, `rgba(${pColor}, 0.1)`);
+
+                    ctx.shadowBlur = 10; ctx.shadowColor = `rgba(${pColor}, 0.5)`; ctx.fillStyle = grad;
+                    ctx.fillRect(p.x, 0, this.w, topY); ctx.fillRect(p.x, bottomY, this.w, canvas.height - bottomY);
+
+                    ctx.fillStyle = `rgba(${pColor}, ${pulseAlpha})`; ctx.shadowBlur = 15;
+                    ctx.fillRect(p.x + this.w/2 - 6, 0, 12, topY - 15); ctx.fillRect(p.x + this.w/2 - 6, bottomY + 15, 12, canvas.height - bottomY);
+
+                    ctx.shadowBlur = 0; ctx.strokeStyle = `rgba(${pColor}, 0.9)`; ctx.lineWidth = 2.5;
+                    ctx.strokeRect(p.x, 0, this.w, topY); ctx.strokeRect(p.x, bottomY, this.w, canvas.height - bottomY);
+                    
+                    ctx.fillStyle = `rgba(${pColor}, 1)`;
+                    ctx.fillRect(p.x - 4, topY - 12, this.w + 8, 12); ctx.fillRect(p.x - 4, bottomY, this.w + 8, 12);
+                    
+                    ctx.fillStyle = "#fff"; ctx.globalAlpha = 0.6;
+                    ctx.fillRect(p.x - 4, topY - 10, this.w + 8, 2); ctx.fillRect(p.x - 4, bottomY + 2, this.w + 8, 2);
+                    ctx.globalAlpha = 1;
+                }
+            },
+            update: function() {
+                this.distanceAcc += GAME_SPEED * timeScale;
+                if (this.distanceAcc >= PIPE_SPACING) { 
+                    this.distanceAcc -= PIPE_SPACING;
+                    let maxY = canvas.height - PIPE_GAP - 120;
+                    let minY = 120;
+                    let y = Math.floor(Math.random() * (maxY - minY + 1) + minY);
+                    this.position.push({ x: canvas.width, y: y, passed: false });
+                }
+                for (let i = 0; i < this.position.length; i++) {
+                    let p = this.position[i];
+                    p.x -= GAME_SPEED * timeScale;
+                    if (p.x + this.w <= 0) { this.position.shift(); i--; continue; }
+                    let hitBox = 12; 
+                    if (bird.x + hitBox > p.x && bird.x - hitBox < p.x + this.w && (bird.y - hitBox < p.y || bird.y + hitBox > p.y + PIPE_GAP)) {
+                        gameOver();
+                    }
+                    if (p.x + this.w < bird.x && !p.passed) {
+                        score++; userData.coins++; saveUserData();
+                        scoreEl.innerText = score; updateCoinUI();
+                        let milestone = Math.floor(score / 10);
+                        if (milestone > lastMilestone) { lastMilestone = milestone; triggerColorTransition(); }
+                        scoreEl.style.transform = "scale(1.35)"; setTimeout(() => { scoreEl.style.transform = "scale(1)"; }, 200);
+                        p.passed = true;
+                    }
+                }
+            },
+            reset: function() { this.position = []; this.distanceAcc = 0; }
+        };
+
+        function renderShop() {
+            shopContainer.innerHTML = '';
+            const categories = [
+                { title: '⚽ Lõi Năng Lượng', key: 'balls', type: 'ball' },
+                { title: '🌠 Vệt Đuôi Vũ Trụ', key: 'trails', type: 'trail' },
+                { title: '🧱 Cấu Trúc Ống', key: 'pipes', type: 'pipe' }
+            ];
+            categories.forEach(cat => {
+                let html = `<div class="shop-category">${cat.title}</div>`;
+                shopData[cat.key].forEach(item => {
+                    let isUnlocked = userData.unlocked.includes(item.id);
+                    let isEquipped = userData.equipped[cat.type] === item.id;
+                    let premiumClass = item.premium ? 'premium' : '';
+                    let btnHtml = '';
+                    if (isEquipped) btnHtml = `<button class="shop-action-btn btn-equipped">Đang dùng</button>`;
+                    else if (isUnlocked) btnHtml = `<button class="shop-action-btn btn-equip" onclick="equipItem('${cat.type}', '${item.id}')">Trang bị</button>`;
+                    else btnHtml = `<button class="shop-action-btn btn-buy" onclick="buyItem('${item.id}', ${item.price})">💎 ${item.price}</button>`;
+                    let priceClass = item.premium ? 'item-price super' : 'item-price';
+                    let priceText = isUnlocked ? 'Đã sở hữu' : `Giá: ${item.price} kim cương`;
+                    html += `<div class="shop-item ${isEquipped ? 'equipped' : ''} ${premiumClass}"><div class="item-info"><span class="item-name">${item.name}</span><span class="${priceClass}">${priceText}</span></div>${btnHtml}</div>`;
+                });
+                shopContainer.innerHTML += html;
+            });
+        }
+
+        window.buyItem = function(id, price) {
+            if (userData.coins >= price) {
+                userData.coins -= price; userData.unlocked.push(id); saveUserData(); updateCoinUI(); renderShop();
+            } else alert("Bạn không đủ Kim cương để mua vật phẩm này!");
+        };
+
+        window.equipItem = function(type, id) { userData.equipped[type] = id; saveUserData(); renderShop(); };
+        window.openShop = function() { startScreen.classList.add('hidden'); gameOverScreen.classList.add('hidden'); shopScreen.classList.remove('hidden'); renderShop(); };
+        window.closeShop = function() { shopScreen.classList.add('hidden'); startScreen.classList.remove('hidden'); };
+
+        function handleInput(e) {
+            if (!shopScreen.classList.contains('hidden')) return; 
+            if (e.target.id === 'music-btn') return; 
+            if (e.type === 'keydown' && e.code !== 'Space') return;
+            if (e.type === 'touchstart') e.preventDefault();
+            if (!hasInteractedMusic && !isMusicPlaying && !userMuted) {
+                 if (e.type === 'mousedown' || e.type === 'touchstart' || e.code === 'Space') toggleMusic();
+            }
+            if (isRunning) bird.flap();
+        }
+        window.addEventListener('keydown', handleInput); window.addEventListener('mousedown', handleInput); window.addEventListener('touchstart', handleInput, {passive: false});
+
+        function loop(timestamp) {
+            if (!isRunning && particles.length === 0) return;
+
+            // Delta time calculation
+            if (!lastTime) lastTime = timestamp;
+            let deltaTime = timestamp - lastTime;
+            lastTime = timestamp;
+            
+            // Giới hạn max drop frame để game không lỗi nếu chuyển tab (tối đa ~30fps rơi)
+            if (deltaTime > 40) deltaTime = 40;
+            timeScale = deltaTime / FPS_INTERVAL;
+            
+            frames += timeScale;
+
+            ctx.save();
+            if(shakeFrames > 0) {
+                let dx = (Math.random() - 0.5) * 8; 
+                let dy = (Math.random() - 0.5) * 8;
+                ctx.translate(dx, dy);
+                shakeFrames--;
+            }
+
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            
+            bgSystem.draw(); 
+            pipes.update();
+            pipes.draw();   
+            
+            if(isRunning) { bird.update(); bird.draw(); } 
+            else { drawParticles(); }
+
+            ctx.restore();
+            animationId = requestAnimationFrame(loop);
+        }
+
+        function startGame() {
+            if (isRunning) return; 
+            startScreen.classList.add('hidden');
+            gameOverScreen.classList.add('hidden');
+            shopScreen.classList.add('hidden');
+            if(animationId) cancelAnimationFrame(animationId);
+            resetVars();
+            isRunning = true;
+            lastTime = performance.now();
+            requestAnimationFrame(loop);
+        }
+
+        function resetGame() {
+            particles = []; 
+            gameOverScreen.classList.add('hidden');
+            startGame();
+        }
+
+        function resetVars() {
+            bird.y = canvas.height / 2; bird.velocity = 0; bird.rotation = 0; bird.trail = []; bird.sparks = []; bird.sparkTimer = 0;
+            pipes.reset(); score = 0; scoreEl.innerText = score; frames = 0; shakeFrames = 0; particles = []; lastMilestone = 0;
+            bgSystem.init();
+        }
+
+        function gameOver() {
+            if (!isRunning) return;
+            isRunning = false;
+            shakeFrames = 12;
+            let activeBall = getEquippedItem('ball', shopData.balls);
+            createExplosion(bird.x, bird.y, activeBall.color);
+
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem(DB_BEST_KEY, bestScore);
+            }
+            finalScoreEl.innerText = score;
+            bestScoreEl.innerText = bestScore;
+            
+            gameOverScreen.classList.remove('hidden');
+        }
+
+        bgSystem.init();
+        
+        function drawIdle(timestamp) {
+            if(isRunning) return;
+
+            // Delta time cho màn hình chờ
+            if (!lastTime) lastTime = timestamp;
+            let deltaTime = timestamp - lastTime;
+            lastTime = timestamp;
+            if (deltaTime > 40) deltaTime = 40;
+            timeScale = deltaTime / FPS_INTERVAL;
+            frames += timeScale;
+
+            ctx.clearRect(0,0,canvas.width, canvas.height);
+            bgSystem.draw();
+            
+            if (startScreen.classList.contains('hidden') && shopScreen.classList.contains('hidden') && gameOverScreen.classList.contains('hidden')) {
+                // ...
+            } else {
+                let hoverY = canvas.height/2 + Math.sin(Date.now()/700) * 12; 
+                ctx.save();
+                ctx.translate(canvas.width/2, hoverY);
+                
+                let activeBall = getEquippedItem('ball', shopData.balls);
+                ctx.shadowBlur = 20; ctx.shadowColor = activeBall.glow;
+                
+                let orbGrad = ctx.createRadialGradient(14*0.2, -14*0.2, 0, 0, 0, 14);
+                orbGrad.addColorStop(0, activeBall.core || '#fff'); orbGrad.addColorStop(0.6, activeBall.color); orbGrad.addColorStop(1, activeBall.color);
+                ctx.fillStyle = orbGrad; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI*2); ctx.fill();
+                
+                ctx.fillStyle = activeBall.glow.replace(/[\d\.]+\)$/g, '0.4)');
+                ctx.beginPath(); ctx.arc(0, 0, 14 + 6, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+            requestAnimationFrame(drawIdle);
+        }
+        requestAnimationFrame(drawIdle);
+    </script>
+</body>
+</html>
